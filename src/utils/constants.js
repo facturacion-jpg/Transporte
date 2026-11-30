@@ -10,17 +10,6 @@
     destinoLabel: 'Lugar de entrega',
     destinoPlaceholder: '¿A dónde se lleva?',
   },
-  Llevar: {
-    key: 'Llevar',
-    label: 'Llevar',
-    desc: 'Trasladar documentos, materiales o equipos.',
-    tituloLabel: '¿Qué se debe llevar?',
-    tituloPlaceholder: 'Ej. Documentos firmados para gerencia',
-    origenLabel: 'Origen',
-    origenPlaceholder: '¿Desde dónde sale?',
-    destinoLabel: 'Destino',
-    destinoPlaceholder: '¿A dónde se lleva?',
-  },
   Entregar: {
     key: 'Entregar',
     label: 'Entregar',

@@ -21,7 +21,6 @@ const emptyForm = (user) => ({
 
 const ICONS = {
   Recoger: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 8V21H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>,
-  Llevar: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 7h13v10H3z"/><path d="M16 10h4l1 3v4h-5z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>,
   Entregar: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 7l-8 8-4-4"/><circle cx="12" cy="12" r="10"/></svg>,
   'Cita de producción': <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>,
 }
@@ -138,7 +137,8 @@ export default function RequestForm({ onAdd, items = [], editingItem = null, onS
 
   useEffect(() => {
     if (editingItem) {
-      setTipo(editingItem.tipo)
+      // Los tipos retirados (p. ej. "Llevar") obligan a elegir uno vigente al editar.
+      setTipo(TIPOS_CONFIG[editingItem.tipo] ? editingItem.tipo : null)
       setForm({ titulo: editingItem.titulo || '', origen: editingItem.origen || '', destino: editingItem.destino || '', prioridad: editingItem.prioridad || 'media', solicitante: editingItem.solicitante || '', fecha: editingItem.fecha || todayISO(), hora: editingItem.hora || '' })
       setOpen(true); setTypeMenuOpen(false); setPendingTipo(null); setTimeOpen(false)
     }
