@@ -159,7 +159,7 @@ export default function RequestCard({ request, role, onUpdate, onEdit, onDelete 
             <p className="meta">
               <span className="meta-chip">{request.tipo}</span>
               <span className="meta-chip">Prioridad {prioLabel}</span>
-              {role === 'wilson' && <span className="meta-chip">{request.solicitante}</span>}
+              {(role === 'wilson' || role === 'lector') && <span className="meta-chip">{request.solicitante}</span>}
               {role === 'wilson' ? (
                 <>
                   <span className="meta-chip schedule">Fecha: {fecha || 'Sin fecha'}</span>
@@ -181,7 +181,7 @@ export default function RequestCard({ request, role, onUpdate, onEdit, onDelete 
         </div>
 
         <Route request={request} />
-        {role === 'solicitante' && <StatusTrack request={request} />}
+        {(role === 'solicitante' || role === 'lector') && <StatusTrack request={request} />}
 
         {request.estado === 'pospuesto' && <div className="note w">Wilson reprogramó esta solicitud. Verifica la nueva fecha/hora asignada.</div>}
         {request.estado === 'incompleto' && (

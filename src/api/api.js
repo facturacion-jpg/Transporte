@@ -61,17 +61,15 @@ export function loadRequests(user) {
   try {
     const raw = localStorage.getItem(key)
     if (raw) {
-      const parsed = JSON.parse(raw).map(normalizeRequest)
-      return parsed.filter((r) => belongsToUser(r, user))
+      // Todos los usuarios ven todas las solicitudes. Los permisos de edición
+      // y borrado se validan por dueño en la vista, no en el almacén.
+      return JSON.parse(raw).map(normalizeRequest)
     }
 
-    // Migración segura del almacén antiguo (una sola vez por usuario):
-    // se copian solo las solicitudes que realmente le pertenecen.
+    // Migración del almacén antiguo (una sola vez por usuario).
     const legacy = localStorage.getItem(LEGACY_STORAGE_KEY)
     if (legacy) {
-      const migrated = JSON.parse(legacy)
-        .map(normalizeRequest)
-        .filter((r) => belongsToUser(r, user))
+      const migrated = JSON.parse(legacy).map(normalizeRequest)
       if (migrated.length) {
         localStorage.setItem(key, JSON.stringify(migrated))
         return migrated

@@ -12,7 +12,6 @@ import {
   deleteRequest,
   isRemoteEnabled,
   normalizeRequest,
-  belongsToUser,
   mergeRemoteItem,
   storageKeyFor,
   requestSignature,
@@ -35,11 +34,12 @@ function getInitialUser() {
 function mergeLocalWithRemote(current, user, remoteItems, pendingRef) {
   if (current.key !== storageKeyFor(user)) return current
 
-  // Wilson recibe todas las solicitudes. Cada solicitante únicamente las suyas.
-  const visible = remoteItems.filter((r) => belongsToUser(r, user))
+  // Todos reciben todas las solicitudes: los solicitantes pueden consultar
+  // las rutas de los demás, pero solo editan/eliminan las propias.
+  const visible = remoteItems
   const byId = new Map(visible.map((r) => [String(r.id), r]))
   const bySignature = new Map(visible.map((r) => [requestSignature(r), r]))
-  const localOwn = current.items.filter((r) => belongsToUser(r, user))
+  const localOwn = current.items
 
   const merged = visible.map((remote) => {
     const local = localOwn.find((c) => String(c.id) === String(remote.id))
