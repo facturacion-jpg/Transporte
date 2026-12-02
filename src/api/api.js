@@ -116,6 +116,12 @@ export async function patchRequest(id, patch) {
   return normalizeRequest(data.item || { id, ...patch })
 }
 
+export async function deleteRequest(id) {
+  if (!USE_REMOTE) return { id, deleted: true }
+  const data = await post('delete', { id })
+  return data.result || { id, deleted: true }
+}
+
 export async function fetchUsers() {
   if (!USE_REMOTE) return []
   const data = await post('users', {})

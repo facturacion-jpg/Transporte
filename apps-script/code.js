@@ -375,6 +375,24 @@ function update_(payload) {
   throw new Error('Solicitud no encontrada: ' + id)
 }
 
+function delete_(payload) {
+  const id = payload && payload.id
+  const sheet = getSheet_()
+  const lastRow = Math.max(sheet.getLastRow(), 1)
+  const values = sheet.getRange(1, 1, lastRow, HEADERS.length).getValues()
+  const read = makeReader_(values[0])
+
+  for (let i = 1; i < values.length; i++) {
+    const current = read(values[i])
+    if (String(current.id) === String(id)) {
+      sheet.deleteRow(i + 1)
+      try { syncConductores_() } catch (e) {}
+      return { id: current.id, deleted: true }
+    }
+  }
+  throw new Error('Solicitud no encontrada: ' + id)
+}
+
 function normalizeRole_(value) {
   const v = normalizeHeader_(value)
   if (['wilson', 'conductor', 'driver', 'admin', 'administrador'].indexOf(v) !== -1) return 'wilson'
@@ -482,6 +500,7 @@ function dispatchAction_(action, body) {
   if (action === 'migrate') return json_({ ok: true, result: migrate_() })
   if (action === 'create') return json_({ ok: true, item: create_(body.item || body) })
   if (action === 'update') return json_({ ok: true, item: update_(body) })
+  if (action === 'delete') return json_({ ok: true, result: delete_(body) })
   return json_({ ok: false, error: 'Acción no soportada: ' + action })
 }
 

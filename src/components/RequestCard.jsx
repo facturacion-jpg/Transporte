@@ -22,6 +22,10 @@ function IconEdit() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
 }
 
+function IconTrash() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+}
+
 function IconEye() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.8"/></svg>
 }
@@ -45,11 +49,12 @@ function launchConfetti() {
   confetti({ particleCount: 90, spread: 90, origin: { y: 0.7 }, colors })
 }
 
-export default function RequestCard({ request, role, onUpdate, onEdit }) {
+export default function RequestCard({ request, role, onUpdate, onEdit, onDelete }) {
   const [showMotivos, setShowMotivos] = useState(false)
   const [otroMotivo, setOtroMotivo] = useState(false)
   const [observacion, setObservacion] = useState('')
   const [showObserve, setShowObserve] = useState(false)
+  const [showDelete, setShowDelete] = useState(false)
   const [alert, setAlert] = useState(null)
   const prevEstadoRef = useRef(request.estado)
   const prevConfSRef = useRef(request.confS)
@@ -101,9 +106,24 @@ export default function RequestCard({ request, role, onUpdate, onEdit }) {
   const hora = toTime(request.hora)
   const schedule = formatSchedule(fecha, hora)
   const canEdit = role === 'solicitante' && typeof onEdit === 'function' && !(request.confW && request.confS)
+  const canDelete = role === 'solicitante' && typeof onDelete === 'function'
   const mapQuery = encodeURIComponent([request.origen, request.destino].filter(Boolean).join(' a '))
   const mapSrc = `https://www.google.com/maps?q=${mapQuery}&output=embed`
   const mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`
+
+  const handleDelete = () => {
+    setShowDelete(false)
+    onDelete(request.id)
+  }
+
+  useEffect(() => {
+    if (!showDelete) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') setShowDelete(false) }
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [showDelete])
 
   const handleConfirmReception = () => {
     onUpdate(request.id, { confS: true })
@@ -128,6 +148,11 @@ export default function RequestCard({ request, role, onUpdate, onEdit }) {
               {canEdit && (
                 <button type="button" className="icon-btn edit-btn" onClick={() => onEdit(request)} aria-label="Editar solicitud" title="Editar solicitud">
                   <IconEdit />
+                </button>
+              )}
+              {canDelete && (
+                <button type="button" className={`icon-btn delete-btn ${showDelete ? 'active' : ''}`} onClick={() => setShowDelete((v) => !v)} aria-label="Eliminar solicitud" title="Eliminar solicitud">
+                  <IconTrash />
                 </button>
               )}
             </div>
@@ -239,6 +264,25 @@ export default function RequestCard({ request, role, onUpdate, onEdit }) {
           </>
         )}
         
+        {showDelete && canDelete && createPortal(
+          <div className="observe-overlay" onMouseDown={(e) => e.target === e.currentTarget && setShowDelete(false)} role="presentation">
+            <div className="confirm-panel" role="alertdialog" aria-modal="true" aria-labelledby={`confirm-del-${request.id}`}>
+              <div className="confirm-icon" aria-hidden="true"><IconTrash /></div>
+              <h3 id={`confirm-del-${request.id}`}>¿Eliminar esta solicitud?</h3>
+              <p>
+                Vas a eliminar <strong>{request.titulo || 'esta solicitud'}</strong>
+                {request.fecha ? <> del <strong>{fecha || request.fecha}{hora ? ` a las ${hora}` : ''}</strong></> : null}.
+                Esta acción no se puede deshacer.
+              </p>
+              <div className="confirm-actions">
+                <button type="button" className="btn ghost" onClick={() => setShowDelete(false)}>Cancelar</button>
+                <button type="button" className="btn danger" onClick={handleDelete}>Sí, eliminar</button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
         {showObserve && createPortal(
           <div className="observe-overlay" onMouseDown={(e) => e.target === e.currentTarget && setShowObserve(false)} role="presentation">
             <div className="observe-panel" role="dialog" aria-modal="true" aria-label="Observar pedido">

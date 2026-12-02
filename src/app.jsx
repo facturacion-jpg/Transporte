@@ -9,6 +9,7 @@ import {
   fetchRequests,
   createRequest,
   patchRequest,
+  deleteRequest,
   isRemoteEnabled,
   normalizeRequest,
   belongsToUser,
@@ -145,6 +146,33 @@ export default function App() {
     }
   }
 
+  const removeRequest = async (id) => {
+    const idStr = String(id)
+    const key = storageKeyFor(user)
+    const target = items.find((r) => String(r.id) === idStr)
+    pendingRef.current.delete(idStr)
+    setStore((current) => (current.key !== key ? current : {
+      ...current,
+      items: current.items.filter((r) => String(r.id) !== idStr),
+    }))
+    if (!remote || !target || isPendingRequest(target)) return
+    try {
+      await deleteRequest(id)
+      setSync((s) => ({ ...s, error: '' }))
+    } catch (err) {
+      console.error('deleteRequest failed', err)
+      // Si la hoja no pudo borrar la fila, restauramos la solicitud para no
+      // dar la impresión de que se eliminó y que reaparezca en la siguiente
+      // sincronización.
+      setStore((current) => {
+        if (current.key !== key) return current
+        if (current.items.some((r) => String(r.id) === idStr)) return current
+        return { ...current, items: [target, ...current.items] }
+      })
+      setSync({ loading: false, error: err.message || 'No se pudo eliminar en Google Sheets.' })
+    }
+  }
+
   const addRequest = async (request) => {
     const key = storageKeyFor(user)
     const tempId = String(request.id)
@@ -197,7 +225,7 @@ export default function App() {
       )}
 
       {user.role === 'solicitante' ? (
-        <SolicitanteView items={items} onAdd={addRequest} onUpdate={updateRequest} user={user} />
+        <SolicitanteView items={items} onAdd={addRequest} onUpdate={updateRequest} onDelete={removeRequest} user={user} />
       ) : (
         <ConductorView items={items} onUpdate={updateRequest} />
       )}

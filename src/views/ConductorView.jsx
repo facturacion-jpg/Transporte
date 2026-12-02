@@ -1,4 +1,5 @@
 ﻿import RequestCard from '../components/RequestCard'
+import DaySummary from '../components/DaySummary'
 import { PRIORIDADES } from '../utils/constants'
 import { toISODate, toTime, todayISO } from '../utils/datetime'
 
@@ -21,7 +22,6 @@ export default function ConductorView({ items, onUpdate }) {
   const hoy = active.filter((r) => r.fecha === today).sort(bySchedule)
   const proximas = active.filter((r) => r.fecha > today).sort(bySchedule)
   const pasadas = active.filter((r) => r.fecha < today || !r.fecha).sort(bySchedule)
-  const count = (estado) => hoy.filter((r) => r.estado === estado).length
   const pendientes = hoy.filter((r) => r.estado === 'pendiente' || r.estado === 'en_proceso').length
 
   return (
@@ -35,12 +35,7 @@ export default function ConductorView({ items, onUpdate }) {
         <div className="day-badge">{pendientes} pendiente{pendientes !== 1 ? 's' : ''}</div>
       </div>
 
-      <div className="stats" aria-label="Resumen de hoy">
-        <div className="stat"><b>{count('pendiente')}</b><span>Pendientes</span></div>
-        <div className="stat"><b>{count('en_proceso')}</b><span>En proceso</span></div>
-        <div className="stat"><b>{count('completo')}</b><span>Completos</span></div>
-        <div className="stat"><b>{hoy.length}</b><span>Total hoy</span></div>
-      </div>
+      <DaySummary items={items} />
 
       <section className="list-section">
         <div className="section-head">

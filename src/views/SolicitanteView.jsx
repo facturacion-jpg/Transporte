@@ -1,9 +1,10 @@
 ﻿import { useState } from 'react'
 import RequestForm from '../components/requestForm'
 import RequestCard from '../components/RequestCard'
+import DaySummary from '../components/DaySummary'
 import { belongsToUser } from '../utils/owner'
 
-export default function SolicitanteView({ items, onAdd, onUpdate, user }) {
+export default function SolicitanteView({ items, onAdd, onUpdate, onDelete, user }) {
   const [editing, setEditing] = useState(null)
   const mine = [...items]
     .filter((r) => belongsToUser(r, user))
@@ -22,6 +23,8 @@ export default function SolicitanteView({ items, onAdd, onUpdate, user }) {
         onCancelEdit={() => setEditing(null)}
       />
 
+      <DaySummary items={mine} />
+
       <section className="list-section">
         <div className="section-head">
           <div>
@@ -35,11 +38,11 @@ export default function SolicitanteView({ items, onAdd, onUpdate, user }) {
           <div className="empty">Aún no hay solicitudes. Selecciona un tipo de servicio para crear la primera.</div>
         ) : (
           <>
-            {active.length > 0 && <div className="cards-list">{active.map((r) => <RequestCard key={r.id} request={r} role="solicitante" onUpdate={onUpdate} onEdit={setEditing} />)}</div>}
+            {active.length > 0 && <div className="cards-list">{active.map((r) => <RequestCard key={r.id} request={r} role="solicitante" onUpdate={onUpdate} onEdit={setEditing} onDelete={onDelete} />)}</div>}
             {closed.length > 0 && (
               <>
                 <h3 className="sec">Historial</h3>
-                <div className="cards-list">{closed.map((r) => <RequestCard key={r.id} request={r} role="solicitante" onUpdate={onUpdate} onEdit={setEditing} />)}</div>
+                <div className="cards-list">{closed.map((r) => <RequestCard key={r.id} request={r} role="solicitante" onUpdate={onUpdate} onEdit={setEditing} onDelete={onDelete} />)}</div>
               </>
             )}
           </>

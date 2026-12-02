@@ -647,6 +647,16 @@ h3.sec { font-size: 16px; margin: 28px 0 12px; color: var(--muted); font-weight:
 .icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: var(--muted); display: grid; place-items: center; cursor: pointer; flex: none; }
 .icon-btn:hover { color: var(--ink); border-color: var(--line-strong); background: var(--surface); }
 .icon-btn svg { width: 17px; height: 17px; display: block; }
+.icon-btn.delete-btn:hover, .icon-btn.delete-btn.active { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--field)); }
+.btn.danger { background: var(--bad); color: #fff; }
+.confirm-panel { width: min(420px, calc(100vw - 32px)); padding: 26px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); text-align: center; }
+.confirm-icon { width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--field)); border: 1px solid color-mix(in srgb, var(--bad) 25%, var(--line)); }
+.confirm-icon svg { width: 26px; height: 26px; }
+.confirm-panel h3 { margin: 0 0 8px; font-size: 19px; color: var(--ink); }
+.confirm-panel p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+.confirm-panel p strong { color: var(--ink); }
+.confirm-actions { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
+.confirm-actions .btn { min-width: 120px; }
 .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .meta-chip { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--field); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--muted); }
 .meta-chip.schedule { color: var(--ink); }
